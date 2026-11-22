@@ -24,3 +24,47 @@
 @media(max-width:480px){.visitor-card{gap:10px;padding:18px}.visitor-avatar{width:40px;height:40px;font-size:18px}.visitor-edit-row{flex-wrap:wrap}.visitor-edit-row input{flex:1 1 140px}.visitor-edit-row .primary{font-size:12px}#lang-overlay{padding:20px}#lang-overlay .language-robot{width:72px;height:72px}#lang-overlay h2{font-size:23px}#lang-overlay .lang-options{gap:8px}.visitor-entry{margin-top:12px}}
 @media(max-height:650px){#lang-overlay .language-robot{display:none}#lang-overlay h2{font-size:22px;margin-top:0}#lang-overlay .lang-suggest{display:none}#lang-overlay .legal{margin-top:8px}.visitor-entry{margin-top:10px}}
 @media(prefers-reduced-motion:reduce){.visitor-card *{scroll-behavior:auto}}
+
+#lang-overlay .language-filter {
+  width: min(100%, 420px);
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: baseline;
+  gap: 5px;
+  text-align: start;
+}
+.language-filter label { font-size: 14px; font-weight: 600; }
+#language-count { color: var(--deep); font-size: 12px; font-variant-numeric: tabular-nums; }
+#language-search {
+  grid-column: 1 / -1;
+  width: 100%;
+  min-height: 44px;
+  padding: 9px 14px;
+  border-radius: 12px;
+  background: var(--paper);
+  color: var(--text);
+  border: 1px solid var(--line);
+  font: inherit;
+  font-size: 16px;
+}
+#lang-overlay .lang-options {
+  flex: none;
+  height: clamp(108px, 20dvh, 196px);
+  gap: 5px;
+  grid-template-columns: repeat(2, minmax(0,1fr));
+  align-content: start;
+  overflow-y: auto;
+  margin-block: 7px;
+  padding: 4px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+}
+#lang-overlay .lang-options button { padding: 7px; min-height: 44px; overflow-wrap: anywhere; }
+.lang-options button[hidden] { display: none; }
+#lang-overlay .lang-suggest { display: block; color: var(--deep); }
+#lang-overlay .visitor-entry { text-align: start; }
+#lang-overlay .language-filter, #lang-overlay .visitor-entry, #lang-overlay button { flex-shrink: 0; }
+
+.lang-options button span, .lang-options button small { display: block; }
+.lang-options button small { font-size: .78em; font-weight: 400; }
+.lang-options button small[hidden] { display: none; }

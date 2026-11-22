@@ -13,7 +13,7 @@
    failed:M.human('Chưa lưu được bản demo ngoại tuyến.','The offline demo could not be saved.','오프라인 데모를 저장하지 못했습니다.','未能保存离线演示。'),
   }[offlineStatus]||'';
  }
- const actions=document.createElement('div');actions.className='pwa-actions';actions.innerHTML='<button type="button" class="secondary" id="pwa-install"></button><button type="button" class="secondary" id="pwa-update" hidden></button><label class="analytics-option"><input type="checkbox" id="analytics-optin"><span id="analytics-label"></span></label><a class="secondary" href="qr-print/">QR · A4 ›</a><a class="secondary" href="admin/">Dashboard demo ›</a>';
+ const actions=document.createElement('div');actions.className='pwa-actions';actions.innerHTML='<button type="button" class="secondary" id="pwa-install"></button><button type="button" class="secondary" id="pwa-update" hidden></button><label class="analytics-option"><input type="checkbox" id="analytics-optin"><span id="analytics-label"></span></label><a class="secondary" href="entry-qr/">QR mở website ›</a><a class="secondary" href="qr-print/">QR hiện vật · A4 ›</a><a class="secondary" href="admin/">Dashboard demo ›</a>';
  actions.appendChild(state);
  function mount(){renderStatus();const host=document.querySelector('#page-profile .personal-settings');if(host&&!actions.isConnected)host.appendChild(actions);document.getElementById('pwa-install').textContent=T('install');document.getElementById('pwa-update').textContent=T('update');document.getElementById('analytics-label').textContent=T('analytics');document.getElementById('analytics-optin').checked=M.sv('museum_analytics_optin')==='yes';}
  actions.addEventListener('change',e=>{if(e.target.id==='analytics-optin')M.persist('museum_analytics_optin',e.target.checked?'yes':'no');});

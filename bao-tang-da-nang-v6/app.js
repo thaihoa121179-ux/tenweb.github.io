@@ -761,7 +761,7 @@
     guideAnswerTime:
       "项目资料记载陈富街31号主馆每天08:00–17:00开放。请在官方网站确认最新时间及节假日安排。",
   });
-  const langs = ["vi", "en", "ko", "zh"];
+  const picker = window.MuseumLanguages;
   const L = { vi: 0, en: 1, ko: 2, zh: 3 };
   const S = {
     overview: "https://baotangdanang.vn/bao-tang-da-nang-1",
@@ -825,21 +825,11 @@
       return false;
     }
   };
-  const browser = (() => {
-    const v = (
-      (navigator.languages && navigator.languages[0]) ||
-      navigator.language ||
-      "vi"
-    ).toLowerCase();
-    return v.startsWith("ko")
-      ? "ko"
-      : v.startsWith("zh")
-        ? "zh"
-        : v.startsWith("en")
-          ? "en"
-          : "vi";
-  })();
+  const browser = [...(navigator.languages || []), navigator.language].map(picker.resolve).find(Boolean) || 'vi';
+  const initialLocale = picker.resolve(new URLSearchParams(location.search).get("lang"))
+    || picker.resolve(sv("museum_ui_language")) || picker.resolve(sv("museum_language")) || browser;
 
+  let confirmedLocale = initialLocale;
   const CANONICAL_BASE =
     "https://thaihoa121179-ux.github.io/tenweb.github.io/bao-tang-da-nang-v6/";
   function restoreZone() {
@@ -891,11 +881,8 @@
     document.dispatchEvent(new CustomEvent("museum:" + name, { detail }));
   }
   const state = {
-    lang: langs.includes(new URLSearchParams(location.search).get("lang"))
-      ? new URLSearchParams(location.search).get("lang")
-      : langs.includes(sv("museum_language"))
-        ? sv("museum_language")
-        : browser,
+    locale: initialLocale,
+    lang: picker.contentLanguage(initialLocale),
     confirmed: sv("museum_language_confirmed") === "yes" && (window.MuseumVisitor?.isReady() ?? true),
     visitorName: window.MuseumVisitor?.getName() || "",
     page: "home",
@@ -972,23 +959,48 @@
     $all("[data-placeholder]").forEach((el) => {
       el.placeholder = t(el.dataset.placeholder);
     });
-    $("lang-tag").textContent = state.lang.toUpperCase();
-    $("language-heading").textContent = t("welcomeLanguage");
-    $("language-intro").textContent = t("languagePrompt");
-    $("language-start").textContent = t("languageStart");
+    const words = picker.languages.get(state.locale);
+    const extended = !picker.original.has(state.locale);
+    const overlay = $("lang-overlay");
+    picker.localize(state.locale);
+    overlay.lang = state.locale;
+    overlay.dir = picker.rtl.has(state.locale) ? "rtl" : "ltr";
+    $("lang-tag").textContent = state.locale.toUpperCase();
+    $("language-search-label").textContent = words.search;
+    $("language-search").placeholder = words.search;
+    $("language-heading").textContent = extended ? words.language : t("welcomeLanguage");
+    $("language-intro").textContent = extended ? words.name : t("languagePrompt");
+    $("language-start").textContent = extended ? words.next : t("languageStart");
     $("language-detected").textContent =
-      t("browserGuess") + browser.toUpperCase();
+      extended ? words.content + " · " + picker.languages.get(state.lang).name
+               : t("browserGuess") + picker.languages.get(browser).name;
+    for (const node of overlay.querySelectorAll("#visitor-name-note,#visitor-name-error,.legal")) node.lang = state.lang;
     $all("[data-lang]").forEach((el) =>
-      el.classList.toggle("selected", el.dataset.lang === state.lang),
+      el.classList.toggle("selected", el.dataset.lang === state.locale),
     );
     if (!guideContext.turns.length && $("messages").children.length) { const pin=state.chatArtifact;resetGuide();state.chatArtifact=pin;guideContext.artifact=pin; }
     renderPage();
     emit("language", { language: state.lang });
   }
+  function cancelLanguage() {
+    if (state.locale !== confirmedLocale) {
+      state.locale = confirmedLocale;
+      state.lang = picker.contentLanguage(state.locale);
+      updateTranslations();
+    }
+    $("lang-overlay").classList.add("hidden");
+  }
   function enterLanguage() {
     if(window.MuseumVisitor && !window.MuseumVisitor.commitInput()) return;
     const first = !state.confirmed;
     persist("museum_language", state.lang);
+    persist("museum_ui_language", state.locale);
+    confirmedLocale = state.locale;
+    const url = new URL(location.href);
+    if (url.searchParams.has("lang") && url.searchParams.get("lang") !== state.locale) {
+      url.searchParams.set("lang", state.locale);
+      history.replaceState(history.state, "", url);
+    }
     persist("museum_language_confirmed", "yes");
     state.confirmed = true;
     $("lang-overlay").classList.add("hidden");
@@ -3864,13 +3876,16 @@
         return;
       }
       if (btn.matches("[data-lang]")) {
-        state.lang = btn.dataset.lang;
+        if (!picker.languages.has(btn.dataset.lang)) return;
+        state.locale = btn.dataset.lang;
+        state.lang = picker.contentLanguage(state.locale);
         updateTranslations();
         return;
       }
     });
     $("lang-switch").addEventListener("click", () => {
       $("lang-overlay").classList.remove("hidden");
+      picker.reset(state.locale);
     });
     $("language-start").addEventListener("click", () => {
       enterLanguage();
@@ -4022,6 +4037,7 @@
     applyDeepLink(new URLSearchParams(location.search), false);
 
   window.Museum = {
+    cancelLanguage,
     state,
     D,
     A,

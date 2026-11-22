@@ -351,7 +351,15 @@
   let index = 0;
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
   let paused = true; // Autoplay is opt-in so the reading experience remains stable.
-  const tr = (k) => (strings[M.state.lang] || strings.vi)[k] || k;
+  function tr(key) {
+    const picker = window.MuseumLanguages;
+    if (!picker.original.has(M.state.locale)) {
+      const words = picker.languages.get(M.state.locale);
+      if (key === 'lang') return words.language;
+      if (['navhome','navcatalog','navprofile','navscan'].includes(key)) return words[key];
+    }
+    return (strings[M.state.lang] || strings.vi)[key] || key;
+  }
   function renderSlide() {
     const pair = slides[M.state.lang][index];
     $("hero-title").textContent = pair[0];
@@ -420,7 +428,9 @@
     document
       .querySelector("#chat-form button[type=submit]")
       ?.setAttribute("aria-label", tr("send"));
+    document.querySelector(".nav").lang = M.state.locale;
     document.querySelector(".nav").setAttribute("aria-label", tr("discover"));
+    $("lang-switch").lang = M.state.locale;
     document
       .querySelector(".may-hero")
       .setAttribute("aria-label", tr("carousel"));
@@ -484,7 +494,7 @@
       requestAnimationFrame(() => {
         // A keyboard user may already have chosen a dialog control before this frame.
         if (!overlay.classList.contains("hidden") && !overlay.contains(document.activeElement))
-          overlay.querySelector('[data-lang="' + M.state.lang + '"]')?.focus();
+          overlay.querySelector('[data-lang="' + M.state.locale + '"]')?.focus();
       });
     } else if (languageFocus?.isConnected) languageFocus.focus();
   }
@@ -493,7 +503,7 @@
     attributeFilter: ["class"],
   });
   overlay.addEventListener("keydown", (e) => {
-    const focusable = [...overlay.querySelectorAll("button:not(:disabled),input:not(:disabled)")];
+    const focusable = [...overlay.querySelectorAll("button:not(:disabled),input:not(:disabled)")].filter(el => el.getClientRects().length);
     const first = focusable[0],
       last = focusable.at(-1);
     if (e.key === "Tab") {
@@ -507,7 +517,7 @@
     }
     if (e.key === "Escape" && M.state.confirmed) {
       e.stopPropagation();
-      overlay.classList.add("hidden");
+      M.cancelLanguage();
     }
   });
   // Inform visitors before opting into external processing.

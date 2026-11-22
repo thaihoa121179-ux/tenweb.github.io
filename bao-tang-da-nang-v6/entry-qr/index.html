@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>QR mở Museum Companion</title>
+    <link rel="icon" href="../icons/icon-192.png">
+    <link rel="stylesheet" href="entry.css">
+  </head>
+  <body>
+    <main>
+      <section class="qr-sheet" aria-labelledby="qr-title">
+        <img class="mascot" src="../ai-robot.webp" width="76" height="76" alt="Mây">
+        <p class="eyebrow">MUSEUM COMPANION · ĐÀ NẴNG</p>
+        <h1 id="qr-title">Quét để bắt đầu tham quan</h1>
+        <p class="subtitle">Scan to choose your language and start exploring</p>
+        <div id="entry-qr" aria-label="Mã QR mở website Museum Companion"></div>
+        <a id="entry-link" href="../?source=qr">Mở website</a>
+        <p class="note">Chatbot · Quiz · Bản đồ ba tầng · Quét hiện vật · Audio guide</p>
+      </section>
+      <div class="actions">
+        <button id="download" type="button">Tải mã QR PNG</button>
+        <button id="print" type="button">In mã QR</button>
+        <a href="../">Vào website</a>
+      </div>
+      <p id="status" role="status"></p>
+    </main>
+    <script src="../qr-generator.js"></script>
+    <script src="entry.js"></script>
+  </body>
+</html>

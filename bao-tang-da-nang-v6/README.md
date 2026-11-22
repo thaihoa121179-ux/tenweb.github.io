@@ -1,8 +1,10 @@
-# Museum Companion — Mây · Bản 7.5
+# Museum Companion — Mây · Bản 7.9
 
 Ứng dụng học tập độc lập, không phải website chính thức của Bảo tàng Đà Nẵng. Nâng cấp trực tiếp V6, giữ địa chỉ Pages, bộ ảnh, ID hồ sơ, mascot và bảng màu xanh rêu / vàng kem. Frontend vẫn HTML/CSS/JavaScript thuần.
 
 **Web:** https://thaihoa121179-ux.github.io/tenweb.github.io/bao-tang-da-nang-v6/
+
+**Mã QR mở web:** https://thaihoa121179-ux.github.io/tenweb.github.io/bao-tang-da-nang-v6/entry-qr/
 
 **Bản 7.5:** dọn giao diện: chia sẻ link, SVG thống nhất, camera/đèn, nhãn Mây có nguồn, cảnh báo gọn và sự kiện từ JSON. [Ảnh giao diện và kiểm thử](docs/ui-cleanup-7.5/README.md). Bản đồ mô phỏng đủ ba giai đoạn: [hướng dẫn và mini-map](docs/live-map-stage3/README.md) · [chỉ đường liên tầng](docs/live-map-stage2/README.md) · [lõi bản đồ](docs/live-map-stage1/README.md).
 
@@ -15,7 +17,7 @@
 - Nghe hiện vật kể: Bé khám phá / Du khách / Chuyên sâu, nghe bằng TTS, nguồn và hồ sơ liên quan. Lời kể cục bộ và lời kể tạo sinh có nhãn khác nhau.
 - Chụp & hỏi: xem trước ảnh, nén JPEG tối đa 1024px, chủ động gửi để đối chiếu. Luôn cho người dùng xác nhận; chưa nối backend thì tìm tên/nhãn thủ công, không giả nhận diện ảnh.
 - Cá nhân: tên chuẩn hóa, nhiệm vụ 3–5 hồ sơ, huy hiệu, quiz từ dữ liệu thật, nhật ký cũ và thẻ hành trình PNG có tên, ảnh, chủ đề, mascot; lưu tại trình duyệt, không cần tài khoản.
-- Trong nhà: mốc QR tầng/khu, sơ đồ minh họa. GPS được thay bằng link Google Maps đến 31 Trần Phú. [Trang in QR A4](qr-print/) sinh mã thật cho tầng và hồ sơ; `?debug=1` mới hiện bộ mã thử trong màn quét.
+- Trong nhà: mốc QR tầng/khu, sơ đồ minh họa. GPS được thay bằng link Google Maps đến 31 Trần Phú. [Mã QR mở website](entry-qr/) là mã duy nhất dành cho khách vào web; [trang in QR hiện vật A4](qr-print/) sinh mã cho tầng và hồ sơ; `?debug=1` mới hiện bộ mã thử trong màn quét.
 - Tham quan: mục Sự kiện sắp tới đọc `data/events.json`, lọc theo ngày ở Việt Nam. Chưa có lịch tương lai được xác minh nên hiển thị trạng thái trống và link nguồn chính thức; không đưa lịch giả vào bộ dữ liệu.
 - PWA: lưu giao diện, JSON và tối đa 60 ảnh đã xem; chọn Thêm vào màn hình chính trong Cá nhân. [Dashboard demo](admin/) có mật khẩu trình diễn `may-demo`, phân biệt dữ liệu mô phỏng / thiết bị / server.
 
@@ -25,7 +27,11 @@
 
 Chạy mặc định bằng tra cứu hồ sơ tại thiết bị. **Worker, AI tạo sinh, nhận diện ảnh và dịch thêm 191 hồ sơ chưa được kích hoạt trong tài khoản của bạn**, vì môi trường bàn giao chưa có quyền đăng nhập Cloudflare / khóa API. Mã backend đã đóng gói thử và kiểm thử bằng provider mô phỏng. Không có khóa AI trong frontend. Chín hồ sơ gốc có bốn bản dịch; 191 hồ sơ mới giữ nguyên ngôn ngữ nguồn, có nhãn rõ. [Hướng dẫn bật AI và dịch dữ liệu](docs/AI-DEPLOY.md).
 
-Giao diện chính có bốn ngôn ngữ VI/EN/KO/ZH. Câu hỏi ngoài hồ sơ nói rõ chưa có thông tin và hướng tới nhân viên / nguồn chính thức. Kiểm tra ID nguồn không tự chứng minh mọi câu do model tạo đều đúng; cần rà soát nội dung khi dùng model thật.
+Bộ chọn và thanh điều hướng hỗ trợ 20 ngôn ngữ quốc tế phổ biến cùng Tiếng Việt, tìm được bằng tên bản ngữ, tên tiếng Việt, tên tiếng Anh hoặc mã ngôn ngữ. Trang ghi nhớ lựa chọn trên thiết bị. Hồ sơ, quiz và thuyết minh tiếp tục dùng các bản nội dung VI/EN/KO/ZH hiện có. Với các lựa chọn mới, bộ chọn hiển thị ngôn ngữ nội dung trước khi vào ứng dụng.
+
+Danh sách dựa trên ước tính dân số sử dụng trong CLDR 48 và giữ tiếng Hàn do phù hợp với khách du lịch Đà Nẵng. [Dữ liệu Unicode CLDR 48](https://github.com/unicode-org/cldr-json/blob/48.0.0/cldr-json/cldr-core/supplemental/territoryInfo.json)
+
+Câu hỏi ngoài hồ sơ nói rõ chưa có thông tin và hướng tới nhân viên / nguồn chính thức. Kiểm tra ID nguồn không tự chứng minh mọi câu do model tạo đều đúng; cần rà soát nội dung khi dùng model thật.
 
 ## Chạy và sửa
 

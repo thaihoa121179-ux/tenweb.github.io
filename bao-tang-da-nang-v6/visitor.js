@@ -46,6 +46,13 @@
     input.placeholder=text('Tên hoặc biệt danh của bạn','Your name or nickname','이름 또는 별명','你的名字或昵称');
     document.getElementById('visitor-name-note').textContent=text('Chỉ lưu trên thiết bị này. Bạn có thể đổi tên trong Cá nhân.','Saved on this device. Change it in My space.','이 기기에 저장됩니다. 내 공간에서 변경할 수 있어요.','仅保存在此设备，可在个人页修改。');
     document.getElementById('visitor-guest').textContent=text('Tiếp tục với tên Khách','Continue as Guest','게스트로 계속','以访客身份继续');
+    const locale=M()?.state.locale;
+    const words=root.MuseumLanguages?.languages.get(locale);
+    if(words && !root.MuseumLanguages.original.has(locale)){
+      document.getElementById('visitor-name-label').textContent=words.nickname;
+      input.placeholder=words.nickname;
+      document.getElementById('visitor-guest').textContent=words.guest;
+    }
     const welcome=document.querySelector('[data-v6=welcome]');if(welcome)welcome.textContent=greeting();
     if(M())M().state.visitorName=getName();
     document.getElementById('visitor-card')?.remove();renderProfile();
